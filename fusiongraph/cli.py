@@ -49,15 +49,22 @@ def build_cmd(db: str, output: str) -> None:
     click.echo(f"Wrote graph: {out}  ({len(G.nodes)} nodes, {len(G.edges)} edges)")
 
 
+_LAYOUT_CHOICES = click.Choice(["spring", "typed"], case_sensitive=False)
+
+
 @main.command("render", help="Export an interactive HTML graph.")
 @click.option("--db", default=_DEFAULT_DB, show_default=True)
-@click.option("--html", "html_path", default="figures/fusiongraph.html", show_default=True)
-def render_cmd(db: str, html_path: str) -> None:
+@click.option("--html", "html_path", default=None, help="Output HTML path (default: figures/fusiongraph_<layout>.html)")
+@click.option("--layout", type=_LAYOUT_CHOICES, default="spring", show_default=True,
+              help="spring = force-directed (organic clusters); typed = concentric shells by node type.")
+def render_cmd(db: str, html_path: str | None, layout: str) -> None:
     from fusiongraph.viz.html_export import export_html
 
     G = _load_graph(db)
-    out = export_html(G, html_path)
-    click.echo(f"Wrote HTML: {out}")
+    if html_path is None:
+        html_path = f"figures/fusiongraph_{layout}.html"
+    out = export_html(G, html_path, layout=layout)
+    click.echo(f"Wrote HTML ({layout} layout): {out}")
 
 
 @main.command("gif", help="Render a rotating GIF of the graph.")
@@ -66,23 +73,25 @@ def render_cmd(db: str, html_path: str) -> None:
 @click.option("--frames", default=60, show_default=True, type=int)
 @click.option("--fps", default=20, show_default=True, type=int)
 @click.option("--size", default=700, show_default=True, type=int, help="Frame pixel size.")
-def gif_cmd(db: str, output: str, frames: int, fps: int, size: int) -> None:
+@click.option("--layout", type=_LAYOUT_CHOICES, default="spring", show_default=True,
+              help="spring = force-directed; typed = concentric shells by node type.")
+def gif_cmd(db: str, output: str, frames: int, fps: int, size: int, layout: str) -> None:
     from fusiongraph.viz.gif_export import render_hero_png, render_rotating_gif
 
     out_dir = Path(output)
     out_dir.mkdir(parents=True, exist_ok=True)
     G = _load_graph(db)
 
-    gif_path = out_dir / "fusiongraph_rotating.gif"
-    png_path = out_dir / "fusiongraph_hero.png"
+    gif_path = out_dir / f"fusiongraph_rotating_{layout}.gif"
+    png_path = out_dir / f"fusiongraph_hero_{layout}.png"
 
-    click.echo(f"Rendering {frames}-frame GIF -> {gif_path}")
-    render_rotating_gif(G, gif_path, frames=frames, fps=fps, size_px=size)
+    click.echo(f"Rendering {frames}-frame GIF ({layout} layout) -> {gif_path}")
+    render_rotating_gif(G, gif_path, frames=frames, fps=fps, size_px=size, layout=layout)
     size_mb = gif_path.stat().st_size / (1024 * 1024)
     click.echo(f"GIF written: {gif_path}  ({size_mb:.2f} MB)")
 
-    click.echo(f"Rendering hero PNG -> {png_path}")
-    render_hero_png(G, png_path)
+    click.echo(f"Rendering hero PNG ({layout} layout) -> {png_path}")
+    render_hero_png(G, png_path, layout=layout)
     click.echo(f"PNG written: {png_path}")
 
 

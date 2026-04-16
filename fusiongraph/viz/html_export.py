@@ -14,11 +14,12 @@ def export_html(
     output_path: str | Path,
     title: str = "FusionGraph",
     include_plotlyjs: str = "cdn",
+    layout: str = "spring",
 ) -> Path:
     """Write the graph as a self-contained HTML file."""
     output = Path(output_path)
     output.parent.mkdir(parents=True, exist_ok=True)
-    fig = build_figure(G, title=title)
+    fig = build_figure(G, title=title, layout=layout)
     fig.write_html(str(output), include_plotlyjs=include_plotlyjs, full_html=True)
     return output
 
