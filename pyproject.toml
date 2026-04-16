@@ -1,0 +1,35 @@
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "fusiongraph"
+version = "0.1.0"
+description = "3D knowledge graph of fusion materials irradiation data — built from FusionMatDB"
+readme = "README.md"
+requires-python = ">=3.10"
+license = { text = "MIT" }
+authors = [{ name = "Babs Khalidson" }]
+keywords = ["fusion", "materials", "knowledge-graph", "irradiation", "networkx"]
+dependencies = [
+    "networkx>=3.0",
+    "plotly>=5.17",
+    "kaleido>=0.2.1",
+    "imageio>=2.31",
+    "Pillow>=10.0",
+    "pandas>=2.0",
+    "numpy>=1.24",
+    "sqlalchemy>=2.0",
+    "pydantic>=2.0",
+    "click>=8.1",
+]
+
+[project.optional-dependencies]
+dev = ["pytest>=7.0"]
+
+[tool.setuptools.packages.find]
+where = ["."]
+include = ["fusiongraph*"]
+
+[project.scripts]
+fusiongraph = "fusiongraph.cli:main"
